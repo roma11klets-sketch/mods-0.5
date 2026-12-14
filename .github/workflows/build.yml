@@ -20,13 +20,22 @@ jobs:
           gradle-version: 8.1.1
 
       - name: Unpack project
-        run: unzip -q cursedarms-forge-1.20.1.zip -d unpacked
+        run: |
+          ls -la
+          ZIP=$(ls *.zip | head -n 1)
+          echo "Using archive: $ZIP"
+          unzip -q "$ZIP" -d unpacked
 
       - name: Build
-        working-directory: unpacked/cursedarms
-        run: gradle build
+        run: |
+          DIR=$(dirname "$(find unpacked -name build.gradle | head -n 1)")
+          echo "Project dir: $DIR"
+          cd "$DIR"
+          gradle build
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          cp build/libs/*.jar "$GITHUB_WORKSPACE/out/"
 
       - uses: actions/upload-artifact@v4
         with:
           name: cursedarms-jar
-          path: unpacked/cursedarms/build/libs/*.jar
+          path: out/*.jar
